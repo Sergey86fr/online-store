@@ -21,7 +21,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: '24'
+          node-version: "24"
           cache: npm
 
       - name: Install dependencies
@@ -41,3 +41,17 @@ jobs:
 
       - name: Build Docker image
         run: docker build --tag delivery-app:ci .
+
+      - name: Run Docker smoke test
+        id: smoke
+        run: |
+          docker run -d --name delivery-app-smoke \
+            -p 127.0.0.1:3000:3000 delivery-app:ci
+
+          curl --fail --show-error --silent \
+            --retry 10 --retry-connrefused --retry-delay 1 --max-time 3 \
+            http://127.0.0.1:3000/api/health
+
+      - name: Show container logs on failure
+        if: ${{ failure() && steps.smoke.conclusion == 'failure' }}
+        run: docker logs delivery-app-smoke
