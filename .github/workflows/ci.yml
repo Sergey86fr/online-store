@@ -35,3 +35,6 @@ jobs:
 
       - name: Check TypeScript
         run: npm exec -- tsc --noEmit
+
+      - name: Build Docker image
+        run: docker build --tag delivery-app:ci .
