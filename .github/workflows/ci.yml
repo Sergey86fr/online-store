@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  packages: write
 
 jobs:
   checks:
@@ -55,3 +56,13 @@ jobs:
       - name: Show container logs on failure
         if: ${{ failure() && steps.smoke.conclusion == 'failure' }}
         run: docker logs delivery-app-smoke
+
+      - name: Publish Docker image to GHCR
+        if: ${{ success() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:${GITHUB_SHA}"
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker tag delivery-app:ci "$image"
+          docker push "$image"
