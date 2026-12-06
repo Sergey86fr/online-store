@@ -1,0 +1,8 @@
+services:
+  app:
+    image: "ghcr.io/sergey86fr/online-store:${IMAGE_TAG:?Set IMAGE_TAG}"
+    env_file:
+      - .env
+    ports:
+      - "127.0.0.1:3000:3000"
+    restart: unless-stopped
