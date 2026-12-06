@@ -1,0 +1,23 @@
+# Зависимости
+node_modules
+
+# Результаты локальной сборки Next.js
+.next
+out
+
+# Секреты и переменные окружения
+.env*
+!.env.example
+
+# Git
+.git
+.gitignore
+
+# Вспомогательные файлы
+*.tsbuildinfo
+npm-debug.log*
+.DS_Store
+
+# Локальные настройки редактора и AI-инструментов
+.vscode
+.claude
