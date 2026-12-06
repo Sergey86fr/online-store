@@ -3,7 +3,7 @@
 import { ChangeEvent, useRef} from "react";
 import Calendar from "../../public/images/icons/calendar.svg";
 import { formStyles } from "./styles";
-import { validateBirthday } from "@/lib/validation/validators";
+import { fromISODate, toISODate } from "@/lib/date";
 
 interface IDateInputProps {
   value: string;
@@ -18,28 +18,6 @@ const DateInput = ({ value, onChange }: IDateInputProps) => {
 
   
 
-  const toISODate = (date: string) => {
-    if (!/^\d{2}\.\d{2}\.\d{4}$/.test(date)) {
-      return "";
-    }
-
-    const [day, month, year] = date.split(".");
-    const parsed = new Date(
-      Number(year),
-      Number(month) - 1,
-      Number(day)
-    );
-
-     if (
-      parsed.getDate() !== Number(day) ||
-      parsed.getMonth() !== Number(month) - 1 ||
-      parsed.getFullYear() !== Number(year)
-    ) {
-      return "";
-    }
-
-    return `${year}-${month}-${day}`;
-  };
 
    const isoDate = toISODate(value);
 
@@ -76,8 +54,10 @@ const DateInput = ({ value, onChange }: IDateInputProps) => {
 
      if (!val) return;
   
-      const [year, month, day] = val.split("-");
-      const formatted = `${day}.${month}.${year}`;
+      // const [year, month, day] = val.split("-");
+      // const formatted = `${day}.${month}.${year}`;
+
+      const formatted = fromISODate(val)
       // const validation = validateBirthday(formatted);
       // setError(validation.error || null);
       onChange(formatted);

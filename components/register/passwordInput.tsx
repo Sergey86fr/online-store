@@ -25,7 +25,7 @@ const PasswordInput = ({id, label, value,onChange}:IPasswordInputProps) => {
         <div className="relative">
 
         <input className={`${formStyles.input} w-full`} id={id} type={showPassword? "text" : "password"} value={value} onChange={onChange} />
-        <button className="absolute top-2 right-2" onClick={() => setShowPassword((prev) => !prev)}>{showPassword?<EyeIcon /> :  <EyeOffIcon/> }</button>
+        <button type="button" className="absolute top-2 right-2" onClick={() => setShowPassword((prev) => !prev)}>{showPassword?<EyeIcon /> :  <EyeOffIcon/> }</button>
         </div>
     </div>
   )

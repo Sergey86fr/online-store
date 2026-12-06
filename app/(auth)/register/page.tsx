@@ -24,6 +24,10 @@ import {
 } from "@/lib/validation/validators";
 import { validateRegisterForm } from "@/lib/validation/validateRegisterForm";
 import Link from "next/link";
+import { toISODate } from "@/lib/date";
+import { digitsOnly } from "@/lib/phone";
+import { useRouter } from "next/navigation";
+
 
 export type RegisterFormData = {
   phone: string;
@@ -64,6 +68,11 @@ const Register = () => {
 
   const [errors, setErrors] = useState<RegisterErrors>({});
   const [submitted, setSubmitted] = useState(false);
+  
+  const router = useRouter();
+const [isSubmitting, setIsSubmitting] = useState(false);
+  // console.log(formData,'test');
+  
 
   // const [phoneTouched, setPhoneTouched] = useState(false);   // поле трогали
   // const [submitted, setSubmitted] = useState(false);          // форму отправляли
@@ -156,19 +165,62 @@ const Register = () => {
     handleFieldChange(id as keyof RegisterFormData, value);
   };
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+
+     if (isSubmitting) return;
+
+
     setSubmitted(true);
+
     const validationErrors = validateRegisterForm(formData);
     setErrors(validationErrors);
 
-    // const { form: _, ...fieldErrors } = validationErrors;
-
-    // if (Object.keys(fieldErrors).length > 0) {
-    //   return;
-    // }
-
     if (Object.keys(validationErrors).some((key) => key !== "form")) return;
+
+    const payload = {
+     phone: digitsOnly(formData.phone),
+    surname: formData.surname,
+    name: formData.name,
+    password: formData.password,
+    birthday: toISODate(formData.birthday),
+    region: formData.region,
+    location: formData.location,
+    gender: formData.gender,
+    card: formData.card,
+    email: formData.email,
+    hasCard: formData.hasCard,
+    }
+
+    setIsSubmitting(true);
+
+  try {
+
+    const res = await fetch("/api/register", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(payload)
+    })
+
+    if(!res.ok) {
+      const data = await res.json()
+      const message = data.message || data.error  || "Ошибка регистрации"
+        setErrors({form:message})
+        return;
+    }
+
+    router.replace("/login");
+
+  } catch {
+         setErrors({form: "Ошибка сети. Попробуйте позже."})
+  } finally {
+    setIsSubmitting(false);
+  }
+    
+
   };
 
   return (
@@ -273,7 +325,7 @@ const Register = () => {
 
           {errors.form && <Tooltip text={errors.form} />}
 
-          <button type="submit">Зарегистрироваться</button>
+          <button type="submit" disabled={isSubmitting}>Зарегистрироваться</button>
           <Link href={"/login"}>Авторизоваться</Link>
         </form>
         <button className="absolute flex items-center justify-center top-0 right-0 rounded-sm w-10 h-10 bg-[#F3F2F1]">

@@ -21,8 +21,8 @@ const LocationSelect = ({value, onChange}:ILocationSelect) => {
              <select 
           className={`outline-none appearance-none ${formStyles.input} shadow-[1px_2px_4px_0px_rgba(0,0,0,0.1)]`} value={value} onChange={onChange}  id="location">
             <option value="">Выберите</option>
-            <option value="Magnitogorsk">Белорецк</option>
-            <option value="Beloretsk">Магнитогорск</option>
+            <option value="Magnitogorsk">Магнитогорск</option>
+            <option value="Beloretsk">Белорецк</option>
          </select>
             <button className="absolute top-3 right-2  pointer-events-none"><Arrow className= "rotate-90"/></button>
            </div>
